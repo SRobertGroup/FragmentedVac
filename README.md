@@ -1,4 +1,4 @@
-[[![DOI](https://zenodo.org/badge/916551539.svg)](https://doi.org/10.5281/zenodo.14674290)](https://doi.org/10.5281/zenodo.22641195)
+[![DOI](https://zenodo.org/badge/916551539.svg)](https://doi.org/10.5281/zenodo.14674290)
 
 # Finite Element Modeling (FEM) of a Single Cell with Fragmented or Fused Vacuole
 
