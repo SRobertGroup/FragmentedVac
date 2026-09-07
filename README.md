@@ -53,14 +53,49 @@ FEM analysis of a single biological cell with either a fragmented or fused vacuo
 The cell geometry is a square with rounded corners, where:
 - **Length (l):** 6 µm
 - **Corner radius (r_corner):** 1 µm
-- **Cell wall thickness:** 2 µm
+- **Cell wall thickness:** 0.2 µm
+
+Material properties (in the same units as the applied pressure, MPa):
+- **Young's modulus:** 100 (cell wall), 1 (cytoplasm and cell interface)
+- **Poisson's ratio:** 0.3
+- Constitutive law: Saint-Venant–Kirchhoff hyperelasticity, plane stress
 
 The vacuole occupies the same area in both models:
-- **Area of vacuole:** π * (2.8 µm)²
+- **Area of vacuole:** π * (2.8 µm)² = 24.63 µm², i.e. ~70% of the protoplast
 
 There are two different configurations for the vacuole:
 1. **Fused vacuole:** A single disc representing the vacuole.
 2. **Fragmented vacuole:** Nine smaller discs that together occupy the same total area as the fused vacuole.
+
+## Revision analyses (2026)
+
+Added while responding to review. See `VERIFICATION.md` for the correction to the
+deformed-area measurement and the validation tests behind it.
+
+| Script | Purpose |
+|---|---|
+| `src/function/growth_metrics.py` | Exact deformed-area measurement, replacing the ParaView → ImageJ → R alpha-shape chain |
+| `src/function/run_model.py` | Reusable boundary conditions, materials and solve, with pressure continuation |
+| `src/function/mesh_builder.py` | Programmatic meshing for arbitrary vacuole configurations |
+| `src/sweep_pressure.py` | Regenerates the turgor sweep of Fig. 4l → `data/out/csv/results_exact.csv` |
+| `src/equal_force_control.py` | Equal-pressure vs equal-force comparison |
+| `src/study_geometry.py` | Growth against lobe number, arrangement and interconnection |
+| `src/mechanism_analysis.py` | Scores candidate geometric predictors of growth |
+| `src/make_figures.py` | Figures → `data/out/figures/` |
+| `src/test_growth_metrics.py` | Regression tests pinning the corrected values |
+
+```bash
+mamba activate fracvac_env
+python src/test_growth_metrics.py     # verify the correction still holds
+python src/sweep_pressure.py
+python src/make_figures.py
+```
+
+> [!NOTE]
+> `src/analysis.R` is retained for reference but is superseded. It reconstructed
+> the deformed outline with an alpha-shape using a different alpha per
+> configuration (`a = 5` fragmented, `a = 3` fused), which inflated the
+> fragmented areas.
 
 ## Citation
 
