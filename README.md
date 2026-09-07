@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/916551539.svg)](https://doi.org/10.5281/zenodo.14674290)
+[[![DOI](https://zenodo.org/badge/916551539.svg)](https://doi.org/10.5281/zenodo.14674290)](https://doi.org/10.5281/zenodo.22641195)
 
 # Finite Element Modeling (FEM) of a Single Cell with Fragmented or Fused Vacuole
 
@@ -100,4 +100,4 @@ python src/make_figures.py
 ## Citation
 
 Cite the preprint:
-> Oliver Betz, Wylie Tiernan, Kurtis Shipman, Graciela Veronica Castro, Roya Campos, Adrien Heymans, Olivia Hazelwood, Arif Ashraf, Stéphanie Robert, Cecilia Rodriguez-Furlan, **2025**. *Regulation of vacuole fusion, a pivotal mechanism mitigating salt-induced inhibition of root cell growth*. PREPRINT (Version 1) Research Square. doi:[https://doi.org/10.21203/rs.3.rs-5861118/v1](https://doi.org/10.21203/rs.3.rs-5861118/v1)
+> Oliver Betz, Wylie Tiernan, Kurtis Shipman, Graciela Veronica Castro, Roya Campos, Adrien Heymans, Olivia Hazelwood, Arif Ashraf, Stéphanie Robert, Cecilia Rodriguez-Furlan, **2025**. *Regulation of vacuole fusion, a pivotal mechanism mitigating salt-induced inhibition of root cell growth*. PREPRINT (Version 2) Research Square. doi:[https://doi.org/10.21203/rs.3.rs-5861118/v1](https://doi.org/10.21203/rs.3.rs-5861118/v1)
