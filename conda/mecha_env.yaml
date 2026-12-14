@@ -1,0 +1,23 @@
+# Environment for the transport parts of the TZ-cell model
+# (src/tz_cell/apoplast_nacl.py, cell_osmo.py, make_figures.py) and for
+# src/static/hydraulic_toy.py. openalea.mecha must include SoluteTransport:
+# after creating the environment, install a MECHA checkout in editable mode,
+#   mamba activate mecha
+#   pip install -e /path/to/MECHA-dev
+# and point MECHA_DIR at that checkout if it is not ../../HydroNeedle/MECHA-dev
+# relative to this repository.
+name: mecha
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - networkx
+  - lxml
+  - geopandas
+  - h5py
+  - python-gmsh=4.11.1
+  - pip
