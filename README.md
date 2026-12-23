@@ -2,31 +2,36 @@
 
 # Vacuole shape and root cell growth under salt: models
 
-Rowen Betz<sup>1 </sup>, Wylie Tiernan<sup>1 </sup>, Kurtis Shipman<sup>1 </sup>, Veronica Graciela Castro<sup>1 </sup>, Roya Campos<sup>1 </sup>, Adrien Heymans<sup>2</sup>, Olivia Hazelwood<sup>3 </sup>, Arif Ashraf<sup>3 </sup>, Stephanie Roberts<sup>2</sup>, Cecilia Rodriguez-Furlan<sup>1* </sup>
+Oliver Betz<sup>1</sup>, Kurtis Shipman<sup>1</sup>, Adrien Heymans<sup>2,5</sup>, Wylie Tiernan<sup>1</sup>, Graciela Veronica Castro<sup>1</sup>, Roya Campos<sup>1</sup>, Olivia Hazelwood<sup>3</sup>, Coral Martinez<sup>4</sup>, Yuchen Shi<sup>4</sup>, Marisa S. Otegui<sup>4</sup>, Arif Ashraf<sup>3</sup>, Stéphanie Robert<sup>2</sup>, Cecilia Rodriguez-Furlan<sup>1*</sup>
 
-<sub>1. School of Biological Sciences, Washington State University, Pullman, WA 99164, USA. ​</sub>
+<sub>1. School of Biological Sciences, Washington State University, Pullman, WA 99164, USA</sub>
 
-<sub>2. Umeå Plant Science Center, Department of Forest Genetics and Plant Physiology, 90187, Umeå, Sweden</sub>
+<sub>2. Umeå Plant Science Center, Department of Forest Genetics and Plant Physiology, Swedish University of Agricultural Science (SLU), 90187 Umeå, Sweden</sub>
 
-<sub>3. University of British Columbia, Canada </sub>
+<sub>3. Department of Botany, University of British Columbia, Vancouver, BC V6T 1Z4, Canada</sub>
+
+<sub>4. Center for Quantitative Cell Imaging and Department of Biology, University of Wisconsin-Madison, Madison, WI 53706, USA</sub>
+
+<sub>5. Earth and Life Institute, UCLouvain, Louvain-la-Neuve, Belgium</sub>
 
 ## About
 
 This repository holds the models of Betz et al. on how the shape of the vacuole, fused or tubulated/fragmented as in *vti11*, affects the growth of root cells exposed to NaCl.
 
-There are two models.
+There are two models. Both are reported in the supplement of the manuscript.
 
-| | **TZ-cell model** (current, `src/tz_cell/`) | **Static model** (published, `src/static/`) |
+| | **TZ-cell model** (current, `src/tz_cell/`) | **Static model** (control, `src/static/`) |
 |---|---|---|
 | Question | Does vacuole shape change how a root transition-zone cell grows over hours after 75 mM NaCl? | How does a cell inflate elastically when a fused or fragmented vacuole is pressurised? |
 | Cell | 15 × 30 µm, fluid cytoplasm, fused vs tubulated vacuole | 6 µm square, elastic cytoplasm, fused vs nine fragments |
-| Physics | Wall growth FEM (bvpy GBVP) driven by a turgor history from a water–Na⁺ transport model, with NaCl arrival from MECHA | Hyperelastic FEM (bvpy), pressure on the tonoplast |
-| Manuscript (all in the supplement) | Supplemental Figs S9–S11, Table S1, Text S1 | Supplemental Fig. S8 (control), Text S1 |
+| Method | Wall growth FEM (bvpy GBVP) driven by a turgor history from a water–Na⁺ transport model, with NaCl arrival from MECHA | Hyperelastic FEM (bvpy), turgor shared between tonoplast and cytoplasm |
+| Manuscript | Supplemental Figs S9–S11, Table S1, Text S1 | Supplemental Fig. S8 (control), Text S1 |
 
 **Main result of the TZ-cell model.**
 - **Mechanics alone.** A fluid cytoplasm passes turgor to the wall whatever the vacuole shape, so mechanics alone gives no difference.
-- **Na⁺ sequestration.** The tubulated vacuole has 4.3 times more tonoplast, so more NHX capacity. It keeps cytosolic Na⁺ lower and retains more Na⁺ as osmoticum, so turgor recovers above the yield threshold about 20 % sooner.
-- **Caveat.** The resulting length gain depends on the Na⁺ loading rate, which has not been measured.
+- **Na⁺ sequestration.** The tubulated vacuole has 4.3 times more tonoplast, so more NHX capacity. It keeps cytosolic Na⁺ about ten times lower.
+- **Turgor recovery.** If SOS1 exports Na⁺ at the plasma membrane, the tubulated cell also retains more Na⁺ as osmoticum. Its turgor recovers above the yield threshold about 20 % sooner, and it is about 3 % longer 5 h after the salt step.
+- **Caveats.** This gain falls to about 1 % with a quarter of SOS1 at the plasma membrane, and to zero with none. It also depends on the Na⁺ loading rate. Neither has been measured in these cells.
 
 The details are in [docs/tz_cell_results.md](docs/tz_cell_results.md).
 
@@ -39,17 +44,18 @@ The details are in [docs/tz_cell_results.md](docs/tz_cell_results.md).
 | [docs/sequestration.md](docs/sequestration.md) | Every Na⁺ flux in the TZ-cell model: equations, units, what each depends on, typical values |
 | [docs/tz_cell_results.md](docs/tz_cell_results.md) | Results, numerical checks, and the parameters still to verify |
 | [docs/running.md](docs/running.md) | Environments, the order to run the scripts in, outputs, ParaView export, tests |
-| [docs/static_model.md](docs/static_model.md) | The published static model and what changed in revision rounds 1–2 |
+| [docs/static_model.md](docs/static_model.md) | The static model and what changed in revision rounds 1–2 |
 | [docs/static_verification.md](docs/static_verification.md) | Round-1 note on the corrected area measurement |
 
 ## Repository layout
 
 ```
 conda/              environment files: fracvac_env (FEniCS + bvpy), mecha (openalea.mecha)
-docs/               documentation (above)
+docs/               documentation (above) and its diagrams (img/)
 src/
   tz_cell/          TZ-cell model: tz_geometry, apoplast_nacl, cell_osmo,
-                    growth_forms, growth_fem, make_figures, fem_to_vtk, tests
+                    growth_forms, growth_fem, make_figures, plot_mesh,
+                    fem_to_vtk, tests
   static/           static model: pressure sweeps, geometry study, turgor
                     partition, fluid cytoplasm, hydraulic toy, figures, tests
   function/         shared library: meshing, boundary conditions and solve,
@@ -91,7 +97,6 @@ mamba env create -f conda/mecha_env.yaml       # then: pip install -e <MECHA che
 bash src/wsl/run_fenics.sh src/tz_cell/test_growth_forms.py
 bash src/wsl/run_fenics.sh src/static/test_pressure_partition.py
 bash src/wsl/run_fenics.sh src/static/test_growth_metrics.py
-
 ```
 
 To produce the TZ-cell results and figures, run the pipeline (meshes → apoplast → calibration → transport → FEM → figures) in the order of the table in [docs/running.md](docs/running.md#tz-cell-model-srctz_cell).
@@ -104,7 +109,11 @@ To produce the TZ-cell results and figures, run the pipeline (meshes → apoplas
 
 ## Citation
 
-Cite the preprint:
+The code: cite the Zenodo release you used (DOI badge at the top of this page).
+
+The study:
 > Oliver Betz, Wylie Tiernan, Kurtis Shipman, Graciela Veronica Castro, Roya Campos, Adrien Heymans, Olivia Hazelwood, Arif Ashraf, Stéphanie Robert, Cecilia Rodriguez-Furlan, **2025**. *Regulation of vacuole fusion, a pivotal mechanism mitigating salt-induced inhibition of root cell growth*. PREPRINT (Version 2) Research Square. doi:[https://doi.org/10.21203/rs.3.rs-5861118/v1](https://doi.org/10.21203/rs.3.rs-5861118/v1)
+
+BVPy, used for the finite element models: Gacon F., Godin C., Ali O. (2021). BVPy: A FEniCS-based Python package to ease the expression and study of boundary value problems in Biology. *Journal of Open Source Software* 6, 2831. doi:[10.21105/joss.02831](https://doi.org/10.21105/joss.02831)
 
 The MECHA model: Couvreur V., Faget M., Lobet G., Javaux M., Chaumont F., Draye X. (2018). Going with the flow: multiscale insights into the composite nature of water transport in roots. *Plant Physiology* 178, 1689–1703.
