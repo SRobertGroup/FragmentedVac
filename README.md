@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/916551539.svg)](https://doi.org/10.5281/zenodo.14674290)
+[https://doi.org/10.5281/zenodo.25562368](https://doi.org/10.5281/zenodo.25562368)
 
 # Vacuole shape and root cell growth under salt: models
 
