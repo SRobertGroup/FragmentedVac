@@ -21,7 +21,7 @@ There are two models.
 | Question | Does vacuole shape change how a root transition-zone cell grows over hours after 75 mM NaCl? | How does a cell inflate elastically when a fused or fragmented vacuole is pressurised? |
 | Cell | 15 × 30 µm, fluid cytoplasm, fused vs tubulated vacuole | 6 µm square, elastic cytoplasm, fused vs nine fragments |
 | Physics | Wall growth FEM (bvpy GBVP) driven by a turgor history from a water–Na⁺ transport model, with NaCl arrival from MECHA | Hyperelastic FEM (bvpy), pressure on the tonoplast |
-| Manuscript | Fig. 4k–l, Supplemental Figs S9–S11, Table S1 | Supplemental Fig. S8 (control) |
+| Manuscript (all in the supplement) | Supplemental Figs S9–S11, Table S1, Text S1 | Supplemental Fig. S8 (control), Text S1 |
 
 **Main result of the TZ-cell model.**
 - **Mechanics alone.** A fluid cytoplasm passes turgor to the wall whatever the vacuole shape, so mechanics alone gives no difference.
@@ -35,6 +35,8 @@ The details are in [docs/tz_cell_results.md](docs/tz_cell_results.md).
 | Document | Contents |
 |---|---|
 | [docs/tz_cell_model.md](docs/tz_cell_model.md) | The TZ-cell model: geometry, apoplast NaCl, transport equations, growth FEM, calibration, assumptions |
+| [src/notebook/tz_cell_coupling.ipynb](src/notebook/tz_cell_coupling.ipynb) | Notebook walking through how the TZ-cell models are coupled, with the growth FEM run live in bvpy |
+| [docs/sequestration.md](docs/sequestration.md) | Every Na⁺ flux in the TZ-cell model: equations, units, what each depends on, typical values |
 | [docs/tz_cell_results.md](docs/tz_cell_results.md) | Results, numerical checks, and the parameters still to verify |
 | [docs/running.md](docs/running.md) | Environments, the order to run the scripts in, outputs, ParaView export, tests |
 | [docs/static_model.md](docs/static_model.md) | The published static model and what changed in revision rounds 1–2 |
@@ -53,13 +55,14 @@ src/
   function/         shared library: meshing, boundary conditions and solve,
                     growth metrics, weak forms, three-node hydraulics
   wsl/              run_fenics.sh / run_mecha.sh: run a script in its environment
-  notebook/         notebook of the published pipeline
+  notebook/         FragmentedVacuol.ipynb: the published pipeline;
+                    tz_cell_coupling.ipynb: how the TZ-cell models are coupled
 data/
   in/               inputs: .geo/.msh of the static cell, MECHA hydraulic parameters
                     (tz_cell/ and study/ meshes are generated)
   out/csv/          static-model results                       (generated)
   out/tz_cell/      TZ-cell results, figures and VTK export    (generated)
-  out/figures/      main-figure panels (fig_4k_tz, fig_4l_tz, S8, ...)
+  out/figures/      static-model figures (S8, ...) and standalone panels (fig_4k_tz, fig_4l_tz)
 ```
 
 > [!NOTE]

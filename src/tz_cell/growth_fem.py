@@ -1,7 +1,7 @@
 """
 Realistic-time growth of a root TZ cell (bvpy GBVP), fused vs tubulated.
 
-Manuscript model (round 3, Fig. 4k-l, Supplemental Fig. S10). Fluid (Maxwell) cytoplasm, isosmotic
+Manuscript model (round 3, Supplemental Fig. S10). Fluid (Maxwell) cytoplasm, isosmotic
 protoplast (turgor P on the wall's inner face), wall-only axial Lockhart
 growth, cell in a file (lateral faces u_x = 0, bottom u_y = 0, neighbour cell
 on top). See growth_forms.py.
@@ -59,6 +59,12 @@ RER_REF = 0.15      # h^-1 relative elongation rate at P0 [verify]
 TAU_CYTO = 1.0 / 3600.0   # h  cytoplasm relaxation time (~1 s)
 DT = 2.0 / 60.0     # h    time step
 DT_PT = 4.0 / 60.0  # h    time step of the P(t) runs (<= 1 % growth/step)
+T_SALT = 1.0        # h    NaCl arrival in cell_osmo.py (Params.t_salt_h)
+# Fine steps while turgor falls after NaCl (it passes Y within ~25 s). The
+# growth increment is explicit (computed from the state at the start of a
+# step), so one coarse step spanning the drop would keep growing at the
+# pre-salt rate for the whole step: +0.9 % length with DT_PT.
+REFINE_SALT = (T_SALT, T_SALT + 5.0 / 60.0, 10.0 / 3600.0)   # t0, t1, dt (h)
 SOLVER = dict(linear_solver="mumps", absolute_tolerance=1e-9,
               relative_tolerance=1e-9)
 GEOM = dict(W=BOX.width, L=BOX.length, t=BOX.wall)
@@ -194,17 +200,29 @@ def part_calibrate():
     return cal
 
 
-def run_series(name, P_of_t, t_end, label, dt=DT, save_fields=()):
+def time_grid(t_end, dt, refine=None):
+    """Step end times: every dt, except every dt_fine within (t0, t1] when
+    refine = (t0, t1, dt_fine)."""
+    t = np.arange(1, int(round(t_end / dt)) + 1) * dt
+    if refine:
+        t0, t1, dtf = refine
+        t = t[(t <= t0 + 1e-9) | (t > t1 + 1e-9)]
+        fine = t0 + np.arange(1, int(round((t1 - t0) / dtf)) + 1) * dtf
+        t = np.unique(np.round(np.concatenate([t, fine]), 10))
+    return t
+
+
+def run_series(name, P_of_t, t_end, label, dt=DT, save_fields=(), refine=None):
     cal = json.load(open(CALIB))
     gb, vf, g = make_problem(load(name), cal["phi"], cal["eps_y"])
     r = Runner(gb, vf, g)
     t0 = time.time()
     r.ramp(P_of_t(0.0), n=16)
     rows = [r.metrics()]
-    n_steps = int(round(t_end / dt))
+    grid = time_grid(t_end, dt, refine)
+    n_steps = len(grid)
     fields = {}
-    for k in range(1, n_steps + 1):
-        t_next = k * dt
+    for k, t_next in enumerate(grid, start=1):
         r.advance(P_of_t(t_next), t_next - r.t)
         m = r.metrics()
         rows.append(m)
@@ -250,7 +268,8 @@ def part_pt(names, series=("control", "salt")):
             th, P = s.t_h.values, s.P_MPa.values
             d = run_series(name, lambda t: float(np.interp(t, th, P)),
                            float(th[-1]), ser, dt=DT_PT,
-                           save_fields=(1.0, 6.0))
+                           save_fields=(1.0, 6.0),
+                           refine=REFINE_SALT if ser == "salt" else None)
             out = os.path.join(OUT_DIR, f"growth_fem_pt_{name}_{ser}.csv")
             d.to_csv(out, index=False)
             print("wrote", out, flush=True)

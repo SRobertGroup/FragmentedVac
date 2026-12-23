@@ -5,19 +5,22 @@ In data/out/tz_cell/figures/ (Supplemental Figs S9-S11 are assembled from these)
   meshes         fused and tubulated TZ cells (70 % occupancy)
   hydraulics     apoplastic NaCl arrival (MECHA), turgor, Na+ and length
                  after a 75 mM step, fused vs tubulated            (S9)
-  fem            FEM elongation (constant P and P(t)) with the
+  fem            deformed cells and FEM elongation (constant P, P(t)) with the
                  hydraulic-model length                            (S10)
   sweep          tubulated - fused length gain over NHX x SOS1, against the
-                 growth rate and the Na+ loading rate              (S11)
+                 growth rate, the Na+ loading rate and the share of SOS1
+                 at the plasma membrane                            (S11)
   cross_section  the MECHA root cross-section and wall NaCl arrival
-In data/out/figures/ (main figure):
-  4k_tz          Fig. 4k: FEM at 6 h, wall coloured by growth stretch
-  4l_tz          Fig. 4l: turgor, cytosolic Na+ and length change
+In data/out/figures/ (standalone panels, main Fig. 4k-l until all models moved
+to the supplement):
+  4k_tz          FEM at 6 h, wall coloured by growth stretch (now S10a)
+  4l_tz          turgor, cytosolic Na+ and length change (same curves as
+                 S9b-c and S10d)
 
 Each name writes fig_tz_<name> (or fig_<name>) as .svg and .png.
 Run (either WSL env; needs matplotlib and gmsh):
     bash src/wsl/run_mecha.sh src/tz_cell/make_figures.py [names...]
-With no name, all but cross_section are drawn.
+With no name, meshes, hydraulics, sweep and fem are drawn.
 """
 
 import os
@@ -55,10 +58,10 @@ def _style(ax):
     ax.grid(False)
 
 
-def _save(fig, name):
+def _save(fig, name, dpi=None):
     os.makedirs(FIG, exist_ok=True)
     out = os.path.join(FIG, name + ".svg")
-    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out, bbox_inches="tight", **({"dpi": dpi} if dpi else {}))
     fig.savefig(out.replace(".svg", ".png"), dpi=300, bbox_inches="tight")
     print("wrote", out)
 
@@ -186,8 +189,9 @@ def fig_sweep():
     s = sw[sw.f_t == 100]
     M = s.pivot(index="nhx_ratio", columns="sos1_ratio", values="dL_rel_pct")
     load = pd.read_csv(os.path.join(OUT, "cell_osmo_load.csv"))
-    fig, axs = plt.subplots(1, 3, figsize=(9.4, 2.8),
-                            gridspec_kw=dict(width_ratios=[1.25, 1, 1]))
+    loc = pd.read_csv(os.path.join(OUT, "cell_osmo_sos1loc.csv"))
+    fig, axs = plt.subplots(2, 2, figsize=(7.2, 5.6))
+    axs = axs.ravel()
     ax = axs[0]
     vmax = max(1.0, float(np.nanmax(M.values)))
     im = ax.imshow(M.values, origin="lower", cmap="Blues", vmin=0, vmax=vmax,
@@ -263,6 +267,29 @@ def fig_sweep():
     ax.set_title("Sensitivity to Na⁺ loading")
     _style(ax)
     _tag(ax, "c")
+
+    # (d) share of SOS1 at the plasma membrane (the rest sequesters Na+ into
+    # the vacuole from tonoplast / prevacuoles; Ramakrishna et al. 2025)
+    ax = axs[3]
+    for sos, ls, mk, lab in ((0.5, "-", "o", "SOS1 = 0.5 × influx (reference)"),
+                             (1.0, (0, (4, 1.6)), "s", "SOS1 = 1 × influx")):
+        q = loc[loc.sos1_ratio == sos].sort_values("sos1_pm_frac")
+        ax.plot(100 * q.sos1_pm_frac, q.dL_rel_pct, ls=ls, marker=mk, color=INK,
+                ms=3.5, lw=1.2, label=lab)
+    ref = loc[(loc.sos1_ratio == 0.5) & (loc.sos1_pm_frac == 1.0)].iloc[0]
+    ax.plot(100, ref.dL_rel_pct, "o", ms=8, mfc="none", mec=INK, mew=1.0)
+    ax.annotate("reference", (100, ref.dL_rel_pct), textcoords="offset points",
+                xytext=(-8, 8), ha="right", fontsize=6, color=MUTED)
+    ax.legend(frameon=False, fontsize=6, loc="upper left")
+    ax.set_xlim(-4, 104)
+    ax.set_ylim(-0.2, 4.2)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xlabel("SOS1 at the plasma membrane (% of capacity)\n"
+                  "rest on tonoplast / prevacuoles")
+    ax.set_ylabel("Tubulated − fused (%)")
+    ax.set_title("Sensitivity to SOS1 location")
+    _style(ax)
+    _tag(ax, "d")
     fig.tight_layout()
     _save(fig, "fig_tz_sweep")
 
@@ -275,13 +302,20 @@ def _fem_frames(prefix):
 
 
 def fig_fem():
+    """Supplemental Fig. S10: (a) deformed cells, (b) constant turgor,
+    (c) turgor-driven length, (d) length change since NaCl."""
     const = _fem_frames("growth_fem_constant")
     pt = _fem_frames("growth_fem_pt")
     tc = pd.read_csv(os.path.join(OUT, "cell_osmo_timecourse.csv"))
-    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7))
+    fig, axs = plt.subplots(2, 2, figsize=(7.2, 7.0),
+                            gridspec_kw={"height_ratios": [1.45, 1]})
+    axs = axs.ravel()
+    _draw_cells(fig, axs[0])
+    axs[0].text(0.0, 1.03, "a", transform=axs[0].transAxes, fontweight="bold",
+                fontsize=9, va="bottom")
     TUB = ("tubulated_11", "tubulated_12")
 
-    ax = axs[0]
+    ax = axs[1]
     for n, c, mk, lw in (("fused", FUSED_C, "o", 2.6), ("tubulated_11", TUB_C, "s", 1.2),
                          ("tubulated_12", TUB_C, "^", 1.2)):
         s = const[const.name == n]
@@ -296,9 +330,9 @@ def fig_fem():
     ax.set_ylabel("Cell length (µm)")
     ax.set_title("Constant turgor 0.5 MPa", fontsize=8)
     ax.legend(frameon=False, loc="upper left", fontsize=6.5)
-    _tag(ax, "a")
+    _tag(ax, "b")
 
-    ax = axs[1]
+    ax = axs[2]
     for n, c, lab in (("fused", FUSED_C, "Fused"), ("tubulated_11", TUB_C, "Tubulated")):
         for scen, ls in (("control", "--"), ("salt", "-")):
             s = pt[(pt.name == n) & (pt.series == scen)]
@@ -311,9 +345,9 @@ def fig_fem():
     ax.set_ylabel("Cell length (µm)")
     ax.set_title("FEM driven by turgor P(t)", fontsize=8)
     ax.legend(frameon=False, loc="upper left", fontsize=6.5)
-    _tag(ax, "b")
+    _tag(ax, "c")
 
-    ax = axs[2]
+    ax = axs[3]
     for n, c, lab in (("fused", FUSED_C, "Fused"), ("tubulated_11", TUB_C, "Tubulated")):
         s = pt[(pt.name == n) & (pt.series == "salt")]
         s = s[s.t_h >= 1.0 - 1e-9]
@@ -333,14 +367,14 @@ def fig_fem():
     ax.set_ylabel("Length change since NaCl (%)")
     ax.set_title("After 75 mM NaCl", fontsize=8)
     ax.legend(frameon=False, loc="center left", bbox_to_anchor=(0.0, 0.64), fontsize=6)
-    _tag(ax, "c")
-    for a_ in axs:
+    _tag(ax, "d")
+    for a_ in axs[1:]:
         _style(a_)
     fig.tight_layout(w_pad=1.5)
-    _save(fig, "fig_tz_fem")
+    _save(fig, "fig_tz_fem", dpi=600)
 
 
-# --------------------------------------------- manuscript Fig. 4k-l ------
+# --------------------------------------------- deformed cells, summary panels ---
 MAIN_FIG = os.path.join(ROOT, "data", "out", "figures")
 
 
@@ -360,8 +394,8 @@ def _edges(cells, labels):
     return bnd, np.array(iface)
 
 
-def fig_4k_tz():
-    """Fig. 4k: FEM at 6 h (5 h after 75 mM NaCl), mesh warped by the
+def _draw_cells(fig, ax):
+    """Fused and tubulated cells in the FEM at 6 h (5 h after 75 mM NaCl), mesh warped by the
     displacement (true scale). Wall coloured by its axial growth stretch
     Fg_yy (inferno), cytoplasm light grey, vacuole white; dashed line: initial
     top of the cell (30 µm)."""
@@ -369,7 +403,6 @@ def fig_4k_tz():
     cells = (("fused", "Fused"), ("tubulated_11", "Tubulated"))
     norm = Normalize(1.0, 1.25)
     cmap = plt.get_cmap("inferno")
-    fig, ax = plt.subplots(figsize=(3.4, 4.2))
     gap, L0 = 5.0, 30.0
     tops = {}
     for k, (n, title) in enumerate(cells):
@@ -405,6 +438,14 @@ def fig_4k_tz():
     cb.outline.set_linewidth(0.4)
     cb.ax.tick_params(labelsize=6, length=2, width=0.4)
     cb.set_label("Wall axial growth stretch $F_{g,yy}$", fontsize=6.5, labelpad=2)
+    return tops
+
+
+def fig_4k_tz():
+    """The deformed cells alone (panel a of Supplemental Fig. S10). It was
+    main Fig. 4k until all models moved to the supplement."""
+    fig, ax = plt.subplots(figsize=(3.4, 4.2))
+    tops = _draw_cells(fig, ax)
     os.makedirs(MAIN_FIG, exist_ok=True)
     out = os.path.join(MAIN_FIG, "fig_4k_tz.svg")
     fig.savefig(out, bbox_inches="tight", dpi=600)
@@ -414,7 +455,7 @@ def fig_4k_tz():
 
 
 def fig_4l_tz():
-    """Fig. 4l: turgor, cytosolic Na+ (hydraulic model) and length change
+    """Turgor, cytosolic Na+ (hydraulic model) and length change
     since NaCl (FEM driven by that turgor), fused vs tubulated."""
     tc = pd.read_csv(os.path.join(OUT, "cell_osmo_timecourse.csv"))
     pt = _fem_frames("growth_fem_pt")
@@ -572,6 +613,6 @@ def fig_cross_section():
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["meshes", "hydraulics", "sweep", "fem", "4k_tz", "4l_tz"]
+    which = sys.argv[1:] or ["meshes", "hydraulics", "sweep", "fem"]
     for w in which:
         globals()[f"fig_{w}"]()

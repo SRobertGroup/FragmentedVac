@@ -38,7 +38,7 @@ Run the steps in this order; each one reads the outputs of the steps before it. 
 | 1 | `tz_geometry.py` (`fine` for the refined set) | fenics | — | `data/in/tz_cell/*.msh`, `geometry_summary.csv` |
 | 2 | `apoplast_nacl.py [t_end_s]` (default 3600 s) | mecha | MECHA `Arabidopsis.xml` | `apoplast_nacl.csv`, `apoplast_nacl_tau.csv` |
 | 3 | `growth_fem.py calibrate` | fenics | meshes | `calibration.json`, `growth_calibration.csv` |
-| 4 | `cell_osmo.py checks main sweep rer load` | mecha | 1–3 | `cell_osmo_*.csv`, `cell_osmo_params.json` |
+| 4 | `cell_osmo.py checks main sweep rer load sos1loc` | mecha | 1–3 | `cell_osmo_*.csv`, `cell_osmo_params.json` |
 | 5 | `growth_fem.py constant fused tubulated_11 tubulated_12` | fenics | 3 | `growth_fem_constant_*.csv`, `growth_fields_*_constant.npz` |
 | 6 | `growth_fem.py pt fused tubulated_11 tubulated_12` | fenics | 3, 4 | `growth_fem_pt_*.csv`, `growth_fields_*_{control,salt}.npz` |
 | 7 | `make_figures.py [names]` | mecha | 1–6 | `figures/fig_tz_*.{svg,png}`, `data/out/figures/fig_4{k,l}_tz.{svg,png}` |
@@ -49,8 +49,10 @@ Every script lives in `src/tz_cell/`, so step 3, for example, is `bash src/wsl/r
 **Notes on individual steps.**
 - **Step 4.** `cell_osmo.py` runs the parts in the order given; with no argument it runs `main`.
 - **Steps 5–6.** `growth_fem.py` takes mesh names after the part. `pt_control` and `pt_salt` run one series only.
-- **Figure names** for `make_figures.py`: `meshes`, `hydraulics`, `fem`, `sweep`, `cross_section`, `4k_tz`, `4l_tz`. With no name, all but `cross_section` are drawn.
+- **Figure names** for `make_figures.py`: `meshes`, `hydraulics`, `fem`, `sweep`, `cross_section`, `4k_tz`, `4l_tz`. With no name, `meshes`, `hydraulics`, `sweep` and `fem` are drawn. `fem` is Supplemental Fig. S10; `4k_tz` and `4l_tz` are standalone panels no longer used in the manuscript.
 - **Hand-edited figures.** Supplemental Figs S9–S11 are assembled by hand from the generated panels, as `figures/SuppS{9,10,11}.svg`. Rerunning the script does not overwrite them.
+
+**Walkthrough notebook.** [src/notebook/tz_cell_coupling.ipynb](../src/notebook/tz_cell_coupling.ipynb) explains how the models hand quantities to each other. It needs the outputs of steps 1–6. Run it in `fracvac_env`, started inside WSL (`conda activate fracvac_env && jupyter lab`). It runs the calibration and short growth runs live, about 15 minutes in all; set `RUN_FEM = False` in its first code cell to use the stored results instead.
 
 **Viewing the FEM in ParaView.**
 1. Open `data/out/tz_cell/vtk/<run>.pvd`.

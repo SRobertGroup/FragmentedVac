@@ -1,7 +1,7 @@
 """
 Realistic root transition-zone cell: fused vs tubulated vacuole.
 
-Manuscript model geometry (round 3, Fig. 4k). A 2D section of a root cell,
+Manuscript model geometry (round 3, Supplemental Fig. S10a). A 2D section of a root cell,
 15 x 30 um outside (long axis = y = root axis), wall 0.2 um, protoplast a
 rounded rectangle (corner 1 um). The vacuole fills 70 % of the protoplast.
 

@@ -1,7 +1,7 @@
 """
 Single root cell: coupled water, osmotic and Na+ transport with growth.
 
-Manuscript model (round 3, Fig. 4l and Supplemental Figs S9-S11). Extends
+Manuscript model (round 3, Supplemental Figs S9-S11). Extends
 the round-2 three-node model (src/function/toy_hydraulics.py, unchanged)
 from a 10-minute water balance to hours, with solutes and wall growth, for a
 fused vs a tubulated vacuole of the same volume. Built on openalea.mecha: conductivities from the
@@ -25,9 +25,11 @@ Tonoplast: P_V = P_C + c_L gamma A_t / V_V (Laplace; c_L = 2/3 for spheres,
 Na+ (mol s^-1):
     plasma membrane influx: Goldman-Hodgkin-Katz at V_m = -120 mV
         (almost independent of cytosolic Na+ at this potential)
-    SOS1 efflux:  A_pm V_sos c_C / (K_sos + c_C)
+    SOS1 efflux:  f_pm A_pm V_sos c_C / (K_sos + c_C)
+    SOS1 into the vacuole (1 - f_pm, tonoplast/prevacuoles; Ramakrishna
+        et al. 2025): scales with A_t like NHX. Reference f_pm = 1.
     NHX into the vacuole:  A_t V_nhx c_C / (K_nhx + c_C)   <- tonoplast area
-    tonoplast leak: P_tl A_t (c_V - c_C)
+    tonoplast leak (cytosol -> vacuole): P_tl A_t (c_C - c_V)
 Background osmolytes: imported in proportion to wall growth, so their
     concentrations stay constant during steady growth; no import when growth
     stops (no osmotic adjustment other than Na+, unless k_adj > 0).
@@ -38,7 +40,7 @@ Geometry of the vacuole (from data/out/tz_cell/geometry_summary.csv):
     tonoplast-area ratio is therefore the 2D perimeter ratio (4.3).
 
 Parameters marked [verify] in PARAMS. Run (MECHA env):
-    bash src/wsl/run_mecha.sh src/tz_cell/cell_osmo.py [checks] [main] [sweep] [rer] [load]
+    bash src/wsl/run_mecha.sh src/tz_cell/cell_osmo.py [checks] [main] [sweep] [rer] [load] [sos1loc]
 """
 
 from dataclasses import dataclass, replace, asdict
@@ -99,6 +101,10 @@ class Params:
     Vm: float = -0.120                  # V, plasma membrane potential
     na_load_mM_h: float = 10.0          # initial net loading (c_C = 0), mM/h
     sos1_ratio: float = 0.5             # SOS1 capacity / initial influx
+    # share of SOS1 capacity at the plasma membrane (export); the rest sits on
+    # tonoplast / prevacuoles and sequesters Na+ into the vacuole, scaling
+    # with tonoplast area (Ramakrishna et al. 2025, Nature 637: 1228)
+    sos1_pm_frac: float = 1.0
     K_sos: float = 10.0                 # mM
     nhx_ratio: float = 1.0              # NHX capacity (fused) / initial influx
     K_nhx: float = 10.0                 # mM
@@ -143,9 +149,12 @@ class CellOsmo:
         A_pm0 = self.A_pm(L0)
         load = p.na_load_mM_h / 3600.0 * V0 * 1e-18        # mol/s
         self.P_na = load / (A_pm0 * 1e-12 * self.ghk_in * p.nacl_mM)  # m/s
-        self.sos_V = p.sos1_ratio * load / (A_pm0 * 1e-12)  # mol m^-2 s^-1
+        sos_pm = p.sos1_ratio * p.sos1_pm_frac
+        sos_t = p.sos1_ratio * (1.0 - p.sos1_pm_frac)
+        self.sos_V = sos_pm * load / (A_pm0 * 1e-12)          # mol m^-2 s^-1
         At0_fused = p.kappa * 0.2406 * VV0                   # fused reference
         self.nhx_V = p.nhx_ratio * load / (At0_fused * 1e-12)
+        self.sos_t_V = sos_t * load / (At0_fused * 1e-12)    # per tonoplast area
         self.P_tl = p.tonoplast_leak * self.P_na
 
         self.state0 = self._initial()
@@ -237,12 +246,15 @@ class CellOsmo:
         J_in = self.P_na * A_pm * (self.ghk_in * cA - self.ghk_out * cNaC)
         J_sos = A_pm * self.sos_V * cNaC / (p.K_sos + cNaC)
         J_nhx = At * self.nhx_V * cNaC / (p.K_nhx + cNaC)
-        J_leak = self.P_tl * At * (cNaV - cNaC)
+        J_sos_t = At * self.sos_t_V * cNaC / (p.K_sos + cNaC)    # into vacuole
+        # passive, cytosol -> vacuole like the other tonoplast fluxes, so it
+        # runs down the gradient (before 18 Dec 2026 the sign was reversed)
+        J_leak = self.P_tl * At * (cNaC - cNaV)
         g = self.g_wall(PC)                                      # h^-1
         return dict(V=V, VC=VC, cNaC=cNaC, cNaV=cNaV, cOsC=cOsC, cOsV=cOsV,
                     cA=cA, piC=piC, piV=piV, PV=PV, dPt=dPt, gamma=gamma,
                     Jm=Jm, Jt=Jt, J_in=J_in, J_sos=J_sos, J_nhx=J_nhx,
-                    J_leak=J_leak, g=g, At=self.A_t(VV))
+                    J_sos_t=J_sos_t, J_leak=J_leak, g=g, At=self.A_t(VV))
 
     def rhs(self, t_h, y):
         p = self.p
@@ -255,8 +267,9 @@ class CellOsmo:
         dPC = p.eps_w * (f["Jm"] * s / f["V"] - f["g"])
         if PC <= 0 and dPC < 0:
             dPC = 0.0
-        dNaC = (f["J_in"] - f["J_sos"] - f["J_nhx"] - f["J_leak"]) * s
-        dNaV = (f["J_nhx"] + f["J_leak"]) * s
+        dNaC = (f["J_in"] - f["J_sos"] - f["J_nhx"] - f["J_sos_t"]
+                - f["J_leak"]) * s
+        dNaV = (f["J_nhx"] + f["J_sos_t"] + f["J_leak"]) * s
         # background osmolytes: imported with wall growth (constant
         # concentration in steady growth), plus optional adjustment
         cC0 = self._c0[0]
@@ -303,6 +316,7 @@ class CellOsmo:
                              piV_MPa=f["piV"], growth_h=f["g"],
                              Na_cell_mol=y[3] + y[4], J_in=f["J_in"],
                              J_sos=f["J_sos"], J_nhx=f["J_nhx"],
+                             J_sos_t=f["J_sos_t"],
                              W_in_um3=y[8], Na_in_mol=y[9],
                              Jm_um3_s=f["Jm"], Jt_um3_s=f["Jt"],
                              At_um2=f["At"], gamma_mN=f["gamma"] * 1e3))
@@ -524,9 +538,41 @@ def part_load():
              "P_max_after_salt_tub", "dL_rel_pct"]].round(3).to_string(index=False))
 
 
+def part_sos1loc():
+    """Where SOS1 sits. In root meristem/TZ cells most SOS1 is on prevacuoles
+    and the tonoplast and drives vacuolar Na+ sequestration rather than export
+    (Ramakrishna et al. 2025). The share at the plasma membrane is varied from
+    1 (reference: all export) to 0 (all sequestration, scaling with tonoplast
+    area like NHX), for the reference and a doubled total SOS1 capacity."""
+    geo, apo, base, rer = load_inputs()
+    fused = geo[geo.kind == "fused"].iloc[0]
+    tub = geo[geo.name == "tubulated_11"].iloc[0]
+    rows = []
+    for sos in [0.5, 1.0]:
+        for f_pm in [1.0, 0.75, 0.5, 0.25, 0.1, 0.0]:
+            out = {}
+            for lab, g in (("fused", fused), ("tub", tub)):
+                p = params_for(base, g, sos1_ratio=sos, sos1_pm_frac=f_pm)
+                d = CellOsmo(p, apo_curve(apo, p.tissue)).run(n_out=721)
+                out[lab] = summarise(d, p, lab)
+            rows.append(dict(sos1_ratio=sos, sos1_pm_frac=f_pm,
+                             **{f"{k}_{lab}": v for lab in out
+                                for k, v in out[lab].items() if k != "geometry"}))
+    d = pd.DataFrame(rows)
+    d["dL_rel_pct"] = 100 * (d.L_end_tub / d.L_end_fused - 1)
+    d["t_recover_ratio"] = d.t_recover_Y_h_tub / d.t_recover_Y_h_fused
+    d["vac_cyt_fused"] = d.cNaV_end_fused / d.cNaC_end_fused
+    d["vac_cyt_tub"] = d.cNaV_end_tub / d.cNaC_end_tub
+    d.to_csv(os.path.join(OUT_DIR, "cell_osmo_sos1loc.csv"), index=False)
+    print(d[["sos1_ratio", "sos1_pm_frac", "t_recover_Y_h_fused",
+             "t_recover_Y_h_tub", "t_recover_ratio", "cNaC_end_fused",
+             "cNaC_end_tub", "vac_cyt_fused", "vac_cyt_tub",
+             "dL_rel_pct"]].round(3).to_string(index=False))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     parts = {"checks": part_checks, "main": part_main, "sweep": part_sweep,
-             "rer": part_rer, "load": part_load}
+             "rer": part_rer, "load": part_load, "sos1loc": part_sos1loc}
     for part in sys.argv[1:] or ["main"]:
         parts[part]()

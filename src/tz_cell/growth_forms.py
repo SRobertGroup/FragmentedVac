@@ -31,7 +31,7 @@ CellGrowth(AbstractGrowth)
         elastic strain is removed exactly every step, so the cytoplasm carries
         only the hydrostatic pressure, at any total deformation.
 
-Used by growth_fem.py (realistic TZ cell, Fig. 4k-l). The toy-cell
+Used by growth_fem.py (realistic TZ cell, Supplemental Fig. S10). The toy-cell
 simulations of Supplemental Fig. S8 use src/function/run_model.py.
 """
 
