@@ -42,7 +42,7 @@ The geometric (force-transmission) mechanism of the round-1 model does not come 
 - **Model.** MECHA `SoluteTransport`, implicit Euler, on MECHA's Arabidopsis cross-section: elongation-zone maturity, no Casparian band, the default water-flow scenario.
 - **Boundary condition.** Soil-contact nodes held at 75 mM from t = 0.
 - **Wall diffusivity.** Na⁺ at 0.2 × free diffusion, as in ReverseRanathunge2003.
-- **Result.** 63 % of the final concentration arrives in 3 s at the epidermis walls, 18 s at the cortex and 50 s at the endodermis; 95 % within about 2 min. Against hours of osmotic adjustment this is a step. The single-cell model nevertheless uses the cortex curve.
+- **Result.** 63 % of the final concentration arrives in 0.5 s at the epidermis walls, 3 s at the cortex and 8 s at the endodermis; 95 % within 30 s. Against hours of osmotic adjustment this is a step. The single-cell model nevertheless uses the cortex curve.
 
 ### 3. Single cell: water, osmotic and Na⁺ transport with growth (`cell_osmo.py`)
 
@@ -92,8 +92,8 @@ Reference parameters: NHX capacity of the fused cell = the initial Na⁺ influx;
 
 | After 75 mM at t = 1 h | Fused | Tubulated (5 variants) |
 |---|---|---|
-| Turgor minimum | 0.177 MPa | 0.177 MPa |
-| Time back above Y (after the step) | 4.19 h | 3.32 h |
+| Turgor minimum | 0.175 MPa | 0.175 MPa |
+| Time back above Y (after the step) | 4.19 h | 3.31 h |
 | Turgor at 6 h | 0.322 MPa | 0.358 MPa |
 | Peak cytosolic Na⁺ | 18.7 mM | 2.6 mM |
 | Vacuolar Na⁺ at 6 h | 39.6 mM | 53.6 mM |
@@ -102,7 +102,7 @@ Reference parameters: NHX capacity of the fused cell = the initial Na⁺ influx;
 | Length at 6 h (control: 68.7 µm for both) | 33.79 µm | 34.89 µm (+3.3 %) |
 | Largest tonoplast pressure share α | 0.0003 | 0.0012 |
 
-- **Turgor drop.** The salt step lowers turgor from 0.5 to 0.18 MPa within minutes, identically in both cells. Growth stops below Y.
+- **Turgor drop.** The salt step lowers turgor from 0.5 to 0.17 MPa within minutes, identically in both cells. Growth stops below Y.
 - **Recovery.** Turgor recovers only as Na⁺ accumulates. The tubulated cell's lower cytosolic Na⁺ means less SOS1 efflux, so more Na⁺ is kept.
 - **Tonoplast pressure.** α stays near zero, as in round 2.
 
@@ -123,7 +123,7 @@ The sweep covers NHX capacity (0–10 × influx) × SOS1 capacity (0–2 × infl
   - +1.9 % at 0.07 h⁻¹;
   - +3.3 % at 0.14 h⁻¹;
   - +6.3 % at 0.35 h⁻¹;
-  - +9.2 % at 0.73 h⁻¹ (the upper bound, if the TZ produced all root growth).
+  - +9.3 % at 0.73 h⁻¹ (the upper bound, if the TZ produced all root growth).
 
 ### SOS1 location (Fig. `fig_tz_sweep`d; `cell_osmo_sos1loc.csv`)
 
@@ -138,12 +138,12 @@ The mechanism is drawn in [img/na_sequestration.svg](img/na_sequestration.svg) (
 
 | SOS1 at the plasma membrane | Time to regain Y, fused / tubulated (h after NaCl) | Cytosolic Na⁺ at 6 h, fused / tubulated (mM) | Vacuole:cytosol Na⁺, fused / tubulated | Tubulated − fused length |
 |---|---|---|---|---|
-| 100 % (reference) | 4.19 / 3.32 | 18.6 / 2.3 | 2.1 / 24 | +3.3 % |
-| 75 % | 3.80 / 3.21 | 18.0 / 2.0 | 2.4 / 27 | +2.8 % |
-| 50 % | 3.48 / 3.13 | 17.4 / 1.8 | 2.8 / 30 | +2.1 % |
-| 25 % | 3.22 / 3.05 | 16.7 / 1.7 | 3.1 / 34 | +1.1 % |
-| 10 % | 3.08 / 3.02 | 16.2 / 1.6 | 3.3 / 36 | +0.5 % |
-| 0 % | 3.00 / 2.99 | 15.9 / 1.6 | 3.5 / 37 | 0.0 % |
+| 100 % (reference) | 4.19 / 3.31 | 18.6 / 2.3 | 2.1 / 24 | +3.3 % |
+| 75 % | 3.79 / 3.20 | 18.0 / 2.0 | 2.4 / 27 | +2.8 % |
+| 50 % | 3.48 / 3.12 | 17.4 / 1.8 | 2.8 / 30 | +2.1 % |
+| 25 % | 3.21 / 3.05 | 16.7 / 1.7 | 3.1 / 34 | +1.1 % |
+| 10 % | 3.08 / 3.01 | 16.2 / 1.6 | 3.3 / 36 | +0.5 % |
+| 0 % | 2.99 / 2.99 | 15.9 / 1.6 | 3.5 / 37 | 0.0 % |
 
 - **The turgor advantage needs plasma-membrane export.** It falls in proportion to the share of SOS1 left there. Doubling total SOS1 (1 × influx) gives the same pattern (+3.0 % at 50 %, +1.7 % at 25 %, 0 % at 0 %).
 - **Why:** with no export, every Na⁺ ion that enters stays in the cell, whichever compartment it ends up in, and water re-equilibrates within seconds, so turgor is the same in both cells.
@@ -157,13 +157,13 @@ The initial Na⁺ influx was varied from 1 to 100 mM h⁻¹, with transporter ca
 | Influx (mM h⁻¹) | Time to regain Y, fused → tubulated (K_m 10) | Ratio, K_m 10 / K_m 22.8–42 | Length gain at 5 h (K_m 10 / 22.8–42) |
 |---|---|---|---|
 | 1, 3 | turgor does not recover within 6 h | — | ≈ 0 % |
-| 10 | 4.19 → 3.32 h | 0.79 / 0.86 | +3.3 % / +2.1 % |
-| 30 | 1.41 → 1.12 h | 0.79 / 0.86 | +16 % / +14 % |
-| 100 | 0.43 → 0.34 h | 0.79 / 0.86 | +34 % / +37 % |
+| 10 | 4.19 → 3.31 h | 0.79 / 0.86 | +3.3 % / +2.1 % |
+| 30 | 1.40 → 1.11 h | 0.79 / 0.86 | +16 % / +14 % |
+| 100 | 0.43 → 0.33 h | 0.78 / 0.88 | +34 % / +37 % |
 
-- The **ratio of recovery times** is the robust result: the tubulated cell regains the yield turgor about 20 % sooner (14 % with the measured K_m), whatever the loading rate.
+- The **ratio of recovery times** is the robust result: the tubulated cell regains the yield turgor about 20 % sooner (12–14 % with the measured K_m), whatever the loading rate.
 - The **length gain** depends on the loading rate, because loading sets when turgor recovers within the 5 h window. At 30 mM h⁻¹ and above, turgor overshoots P₀ (peak 0.58 MPa tubulated, 0.52 MPa fused at 30 mM h⁻¹), because the model has no turgor regulation, so those gains are overestimates.
-- Membrane potential −150 or −180 mV instead of −120 mV: gain 3.25 % instead of 3.26 %.
+- Membrane potential −150 or −180 mV instead of −120 mV: the gain changes by 0.01 percentage points (run before the pixel-size correction).
 
 ### Growth FEM (Fig. `fig_tz_fem`)
 
@@ -178,10 +178,10 @@ The initial Na⁺ influx was varied from 1 to 100 mM h⁻¹, with transporter ca
 - **Same turgor, same growth** (`fig_tz_fem`b). Over 3 h at 0.5 MPa the cell grows from 31.3 to 48.0 µm (RER 0.14 h⁻¹) whatever the vacuole shape: at most 0.002 µm apart. A fluid cytoplasm passes the turgor to the wall unchanged, so the tonoplast's shape and length play no role.
 - **Without salt** (`fig_tz_fem`c), the turgor histories differ slightly. The tubulated cell is 0.08 % shorter after 6 h, an effect of surface-to-volume in the hydraulic model, not of mechanics.
 - **With salt** (`fig_tz_fem`d):
-  - Both cells shrink elastically by 2.6 % within minutes. Turgor falls to 0.18 MPa, below the yield threshold, and growth stops within 40 s.
+  - Both cells shrink elastically by 2.6 % within minutes. Turgor falls to 0.17 MPa, below the yield threshold, and growth stops within about 20 s.
   - As turgor rises, they lengthen only elastically.
   - Growth restarts at 4.4 h of simulation (3.4 h after NaCl) in the tubulated cell and 5.3 h (4.3 h after NaCl) in the fused cell, matching the transport model's recovery above Y (3.3 and 4.2 h after NaCl) to within one 4-min step. After 6 h the tubulated cell is 3.2 % longer.
-- **The models agree.** The FEM and the hydraulic model give the same tubulated–fused gap (3.21 against 3.25 percentage points) and the same shrinkage at the step (−2.57 against −2.60 %). Their relative elongation after 6 h with salt differs by 0.06 %. Before the 10-s steps around NaCl were added, the FEM shrank only 1.7 %: the 4-min step spanning the turgor drop still grew the walls at the pre-salt rate, and every FEM length change after NaCl was 0.9 percentage points too high (the gap was unaffected).
+- **The models agree.** The FEM and the hydraulic model give the same tubulated–fused gap (3.23 against 3.27 percentage points) and the same shrinkage at the step (−2.61 against −2.63 %). Their relative elongation after 6 h with salt differs by 0.06 %. Before the 10-s steps around NaCl were added, the FEM shrank only 1.7 %: the 4-min step spanning the turgor drop still grew the walls at the pre-salt rate, and every FEM length change after NaCl was 0.9 percentage points too high (the gap was unaffected).
 - **Mesh health.** No folded elements in any of the 9 runs. The leftover elastic strain in the cytoplasm stays below 1.7 % after the first relaxation step (Maxwell relaxation at every step).
 - **Wall growth field.** Uniform along each lateral wall; the transverse walls do not grow, by construction (axial growth only). It is therefore not shown.
 

@@ -127,11 +127,11 @@ def fig_hydraulics():
     for col, ls, lab in (("epidermis", "-", "epidermis"),
                          ("cortex", "--", "cortex"),
                          ("endodermis", ":", "endodermis")):
-        ax.plot(apo.t_s / 60, apo[col] * 75, ls, color=INK, lw=1.2, label=lab)
-    ax.set_xlim(0, 5)
-    ax.set_xlabel("Time after the step (min)")
+        ax.plot(apo.t_s, apo[col] * 75, ls, color=INK, lw=1.2, label=lab)
+    ax.set_xlim(0, 60)
+    ax.set_xlabel("Time after the step (s)")
     ax.set_ylabel("Apoplastic NaCl (mM)")
-    ax.set_title("MECHA cross-section: NaCl in the cell walls")
+    ax.set_title("Root cross-section: NaCl in the cell walls")
     ax.legend(frameon=False, loc="lower right")
     _tag(ax, "a")
 
@@ -420,7 +420,10 @@ def _draw_cells(fig, ax):
         ax.plot([x0 - 0.6, x0 + 15.6], [L0, L0], color=INK, lw=0.7,
                 ls=(0, (3, 2)), zorder=4)
         tops[n] = float(xy[:, 1].max())
-        ax.text(x0 + 7.5, tops[n] + 0.7, f"{title}\n{tops[n]:.1f} µm",
+        # cell length = mean height of the top face, as in growth_fem.py
+        length = pd.read_csv(os.path.join(
+            OUT, f"growth_fem_pt_{n}_salt.csv")).length_um.iloc[-1]
+        ax.text(x0 + 7.5, tops[n] + 0.7, f"{title}\n{length:.1f} µm",
                 ha="center", va="bottom", fontsize=7, color=INK, linespacing=1.3)
     ax.text(2 * 15 + gap + 0.9, L0, "initial\nlength", ha="left", va="center",
             fontsize=6, color=MUTED, linespacing=1.1)
@@ -505,7 +508,7 @@ def fig_4l_tz():
 MECHA_DIR = os.environ.get("MECHA_DIR") or os.path.abspath(
     os.path.join(ROOT, "..", "..", "HydroNeedle", "MECHA-dev"))   # as apoplast_nacl.py
 MECHA_XML = os.path.join(MECHA_DIR, "tutorials", "inputs", "Arabidopsis.xml")
-IM_SCALE = 0.42            # µm per pixel, as in apoplast_nacl.py
+IM_SCALE = 0.16            # µm per pixel, as in apoplast_nacl.py
 
 
 def _read_cellset(path):
@@ -583,7 +586,7 @@ def fig_cross_section():
     a0.text(x0 + 10, y0 + 2, "20 µm", ha="center", va="top", fontsize=7)
     a0.text(0.0, 1.02, "Root surface (blue): 75 mM NaCl from t = 0",
             transform=a0.transAxes, fontsize=7, color="#1f4e8c")
-    a0.set_title("MECHA Arabidopsis root cross-section", fontsize=8,
+    a0.set_title("Arabidopsis root cross-section", fontsize=8,
                  loc="left", pad=14)
     _tag(a0, "a")
 

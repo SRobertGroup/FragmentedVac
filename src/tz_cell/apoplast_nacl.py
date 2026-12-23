@@ -57,7 +57,7 @@ def main(t_end_s=3600.0):
     os.makedirs(OUT_DIR, exist_ok=True)
     data = InData(cellset_file=ARABIDOPSIS)
     data.geometry.set_maturity_stages([0], height=[200.0])
-    data.geometry.im_scale = 0.42
+    data.geometry.im_scale = 0.16   # um per pixel of the segmented image
     mecha = Mecha(data)
     mecha.water_flux(verbose=False)
 

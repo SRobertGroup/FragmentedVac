@@ -69,7 +69,7 @@ The two still differ by 1.6 % after 6 h without salt: as the cell lengthens, the
 - **Result.** NaCl arrives within seconds to minutes. Against hours of osmotic adjustment this is effectively a step.
 
 > [!NOTE]
-> The pixel size `im_scale = 0.42` µm/px is the value of MECHA's tutorial for this file. It gives a root about 360 µm across, 2.5–3 times wider than a primary Arabidopsis root. If the true scale is smaller, the arrival times shrink about 6–8-fold. The turgor time course and the conclusions do not depend on this.
+> The pixel size is `im_scale = 0.16` µm/px, which gives a root about 135 µm across. Runs before 23 Dec 2026, including release v2.0, used 0.42 µm/px (MECHA's tutorial value, a root about 360 µm across) and arrival times about 6 times longer. Correcting it changed the tubulated − fused length gain from 3.26 to 3.28 % and the lowest turgor from 0.177 to 0.175 MPa.
 
 ## 3. Water, osmotic and Na⁺ transport — `cell_osmo.py`
 

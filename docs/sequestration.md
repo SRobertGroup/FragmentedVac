@@ -63,7 +63,7 @@ d(n_C + n_V)/dt = J_in − J_SOS1,pm
 | Units | mM |
 | Depends on | time only |
 | Source | MECHA `SoluteTransport` on the Arabidopsis cross-section: advection with the water flow of MECHA's default scenario, and diffusion with D_wall = 0.2 × 1.33 × 10⁻⁹ m² s⁻¹. Walls in contact with the soil are held at 75 mM; membranes and plasmodesmata carry no solute. The result is the mean of the cortical cells' walls, stored in `apoplast_nacl.csv` |
-| Timing | 63 % of 75 mM after 18 s, 95 % after about 2 min |
+| Timing | 63 % of 75 mM after 3 s, 95 % after about 20 s |
 
 The apoplast is a boundary condition: the cell's uptake does not deplete it.
 
@@ -162,7 +162,7 @@ Na⁺ (with Cl⁻) counts in the osmotic pressures:
 RT = 2.44 × 10⁻³ MPa per mM at 20 °C,  so 1 mM NaCl ≈ 4.5 × 10⁻³ MPa
 ```
 
-- **The salt step.** π_A rises by 0.34 MPa at 75 mM. Water leaves the cell and turgor falls from 0.5 to 0.18 MPa within minutes.
+- **The salt step.** π_A rises by 0.34 MPa at 75 mM. Water leaves the cell and turgor falls from 0.5 to 0.17 MPa within minutes.
 - **Recovery.** Turgor returns above the yield threshold (0.3 MPa) only as Na⁺ accumulates: about 27 mM of extra NaCl in the cell raises turgor by the 0.12 MPa needed, ignoring the small volume change.
 - **Water between cytosol and vacuole** re-equilibrates within seconds, so turgor depends on the Na⁺ in the whole cell, not on how it is split between cytosol and vacuole.
 
