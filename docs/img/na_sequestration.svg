@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="610" viewBox="0 0 900 610" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#222222">
+  <title>Na+ sequestration mechanism of the TZ-cell transport model</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222222"/>
+    </marker>
+    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="900" height="610" fill="#ffffff"/>
+
+  <!-- ============================================================ a: fused -->
+  <text x="20" y="30" font-size="14" font-weight="bold">a</text>
+  <text x="38" y="30" font-size="14">Fused vacuole</text>
+  <text x="20" y="62" font-size="10.5" fill="#8a8a8a">apoplast: 75 mM NaCl</text>
+
+  <!-- wall + cytosol -->
+  <rect x="120" y="70" width="220" height="200" rx="14" fill="#e8e4d8" stroke="#9e9e9e" stroke-width="6"/>
+  <!-- vacuole -->
+  <rect x="150" y="97" width="160" height="148" rx="30" fill="#ffffff" stroke="#00b3b3" stroke-width="2.5"/>
+  <text x="230" y="167" text-anchor="middle" font-size="12" fill="#00b3b3">vacuole</text>
+  <text x="230" y="183" text-anchor="middle" font-size="11" fill="#8a8a8a">Na⁺ 40 mM</text>
+  <text x="185" y="88" text-anchor="middle" font-size="10" fill="#8a8a8a">cytosol</text>
+  <text x="346" y="84" font-size="10" fill="#8a8a8a">wall</text>
+
+  <!-- influx -->
+  <line x1="40" y1="130" x2="142" y2="130" stroke="#222222" stroke-width="3" marker-end="url(#ah)"/>
+  <text x="40" y="122" font-size="11">Na⁺ influx</text>
+  <text x="40" y="146" font-size="10" fill="#8a8a8a">≈ constant</text>
+  <!-- NHX into vacuole -->
+  <line x1="270" y1="76" x2="270" y2="112" stroke="#222222" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="278" y="92" font-size="11">NHX</text>
+  <!-- SOS1 export (strong) -->
+  <line x1="290" y1="258" x2="430" y2="258" stroke="#222222" stroke-width="3" marker-end="url(#ah)"/>
+  <text x="352" y="250" font-size="11">SOS1 export</text>
+  <text x="352" y="276" font-size="10" fill="#8a8a8a">high</text>
+
+  <!-- outcome a -->
+  <text x="40" y="308" font-size="12"><tspan font-weight="bold">Cytosolic Na⁺ 18.6 mM</tspan> → SOS1 exports more</text>
+  <text x="40" y="328" font-size="12">Na⁺ kept in the cell: 34 mM</text>
+  <text x="40" y="348" font-size="12">Turgor back above yield (0.3 MPa): 4.2 h after NaCl</text>
+
+  <!-- ======================================================== b: tubulated -->
+  <text x="470" y="30" font-size="14" font-weight="bold">b</text>
+  <text x="488" y="30" font-size="14">Tubulated vacuole (same volume, 4.3× tonoplast)</text>
+  <text x="470" y="62" font-size="10.5" fill="#8a8a8a">apoplast: 75 mM NaCl</text>
+
+  <rect x="570" y="70" width="220" height="200" rx="14" fill="#e8e4d8" stroke="#9e9e9e" stroke-width="6"/>
+  <!-- tubules: pink outline layer, then white lumen layer -->
+  <g stroke="#f4788a" stroke-width="14" stroke-linecap="round" fill="none">
+    <path d="M680,100 L680,240"/>
+    <path d="M680,128 L622,108"/><path d="M680,128 L742,104"/>
+    <path d="M680,172 L615,178"/><path d="M680,172 L750,164"/>
+    <path d="M680,212 L624,238"/><path d="M680,212 L746,236"/>
+  </g>
+  <g fill="#f4788a">
+    <circle cx="680" cy="128" r="10"/><circle cx="680" cy="172" r="10"/><circle cx="680" cy="212" r="10"/>
+    <circle cx="622" cy="108" r="9"/><circle cx="742" cy="104" r="9"/><circle cx="615" cy="178" r="9"/>
+    <circle cx="750" cy="164" r="9"/><circle cx="624" cy="238" r="9"/><circle cx="746" cy="236" r="9"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9.5" stroke-linecap="round" fill="none">
+    <path d="M680,100 L680,240"/>
+    <path d="M680,128 L622,108"/><path d="M680,128 L742,104"/>
+    <path d="M680,172 L615,178"/><path d="M680,172 L750,164"/>
+    <path d="M680,212 L624,238"/><path d="M680,212 L746,236"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="680" cy="128" r="7.7"/><circle cx="680" cy="172" r="7.7"/><circle cx="680" cy="212" r="7.7"/>
+    <circle cx="622" cy="108" r="6.7"/><circle cx="742" cy="104" r="6.7"/><circle cx="615" cy="178" r="6.7"/>
+    <circle cx="750" cy="164" r="6.7"/><circle cx="624" cy="238" r="6.7"/><circle cx="746" cy="236" r="6.7"/>
+  </g>
+
+  <!-- influx (same as fused) -->
+  <line x1="490" y1="130" x2="592" y2="130" stroke="#222222" stroke-width="3" marker-end="url(#ah)"/>
+  <text x="490" y="122" font-size="11">Na⁺ influx</text>
+  <text x="490" y="146" font-size="10" fill="#8a8a8a">≈ constant</text>
+  <!-- many short NHX arrows into the tubules -->
+  <g stroke="#222222" stroke-width="2" marker-end="url(#ahs)">
+    <line x1="650" y1="86" x2="646" y2="104"/>
+    <line x1="712" y1="84" x2="712" y2="104"/>
+    <line x1="700" y1="146" x2="688" y2="140"/>
+    <line x1="640" y1="152" x2="642" y2="168"/>
+    <line x1="722" y1="190" x2="720" y2="174"/>
+    <line x1="650" y1="200" x2="654" y2="218"/>
+    <line x1="712" y1="252" x2="706" y2="234"/>
+  </g>
+  <text x="760" y="92" font-size="11">NHX</text>
+  <text x="760" y="106" font-size="10" fill="#8a8a8a">×4.3</text>
+  <!-- SOS1 export (weak) -->
+  <line x1="740" y1="258" x2="880" y2="258" stroke="#222222" stroke-width="1.2" marker-end="url(#ahs)"/>
+  <text x="802" y="250" font-size="11">SOS1 export</text>
+  <text x="802" y="276" font-size="10" fill="#8a8a8a">low</text>
+  <text x="700" y="285" text-anchor="middle" font-size="11" fill="#f4788a">vacuole Na⁺ 54 mM</text>
+
+  <!-- outcome b -->
+  <text x="490" y="308" font-size="12"><tspan font-weight="bold">Cytosolic Na⁺ 2.3 mM</tspan> → SOS1 exports less</text>
+  <text x="490" y="328" font-size="12">Na⁺ kept in the cell: 42 mM</text>
+  <text x="490" y="348" font-size="12">Turgor back above yield: 3.3 h after NaCl → +3.3 % length</text>
+
+  <!-- ====================================================== c: SOS1 location -->
+  <line x1="20" y1="378" x2="880" y2="378" stroke="#dddddd" stroke-width="1"/>
+  <text x="20" y="408" font-size="14" font-weight="bold">c</text>
+  <text x="38" y="408" font-size="14">Where SOS1 sits decides whether turgor gains</text>
+
+  <text x="38" y="438" font-size="12">Water re-equilibrates between cytosol and vacuole within seconds,</text>
+  <text x="38" y="456" font-size="12">so turgor follows the Na⁺ held by the whole cell, not its compartment.</text>
+  <text x="38" y="482" font-size="12">Only Na⁺ exported at the plasma membrane leaves the cell.</text>
+  <text x="38" y="500" font-size="12">Na⁺ moved into the vacuole, by NHX or by tonoplast SOS1, stays.</text>
+  <text x="38" y="526" font-size="12">In root meristem cells most SOS1 is on prevacuoles and the tonoplast</text>
+  <text x="38" y="544" font-size="12">(Ramakrishna et al. 2025), so the turgor gain is probably nearer 1 % than 3 %.</text>
+  <text x="38" y="570" font-size="12">The lower cytosolic Na⁺ of the tubulated cell holds wherever SOS1 sits</text>
+  <text x="38" y="588" font-size="12">(about ten times lower), and may protect growth through K⁺ / toxicity.</text>
+
+  <!-- bar chart: tubulated - fused length at 5 h after NaCl -->
+  <text x="520" y="426" font-size="11" fill="#8a8a8a">Tubulated − fused length 5 h after NaCl,</text>
+  <text x="520" y="441" font-size="11" fill="#8a8a8a">by share of SOS1 at the plasma membrane</text>
+  <g font-size="12">
+    <text x="625" y="468" text-anchor="end">100 % (reference)</text>
+    <rect x="640" y="456" width="198" height="16" rx="2" fill="#555555"/>
+    <text x="844" y="468">3.3 %</text>
+    <text x="625" y="498" text-anchor="end">50 %</text>
+    <rect x="640" y="486" width="126" height="16" rx="2" fill="#555555"/>
+    <text x="772" y="498">2.1 %</text>
+    <text x="625" y="528" text-anchor="end">25 %</text>
+    <rect x="640" y="516" width="66" height="16" rx="2" fill="#555555"/>
+    <text x="712" y="528">1.1 %</text>
+    <text x="625" y="558" text-anchor="end">0 %</text>
+    <line x1="640" y1="546" x2="640" y2="562" stroke="#555555" stroke-width="2"/>
+    <text x="648" y="558">0 %</text>
+  </g>
+  <line x1="640" y1="448" x2="640" y2="568" stroke="#bbbbbb" stroke-width="1"/>
+  <text x="520" y="594" font-size="10" fill="#8a8a8a">Supplemental Fig. S11d; cell_osmo.py sos1loc</text>
+</svg>

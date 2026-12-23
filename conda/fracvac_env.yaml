@@ -5,6 +5,7 @@ dependencies:
   - python=3.9
   - scipy
   - pandas
+  - matplotlib
   - notebook
   - fenics=2019.1.0
   - python-gmsh=4.11.1
